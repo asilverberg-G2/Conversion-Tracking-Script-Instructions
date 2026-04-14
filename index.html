@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conversion Tracking Script Instructions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Figtree', sans-serif;
+      background: #e8e8e8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0px 0px 1px 0px rgba(32, 31, 35, 0.32), 0px 18px 28px -4px rgba(32, 31, 35, 0.15);
+      width: 100%;
+      max-width: 564px;
+      display: none;
+    }
+
+    .modal.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      background: #fafafa;
+      border-bottom: 0.5px solid #dfdfe2;
+      padding: 12px 20px;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 12px 12px 0 0;
+    }
+
+    .modal-title {
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 28px;
+      color: #201f23;
+    }
+
+    .close-btn {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      color: #6f6d78;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .modal-content {
+      padding: 24px;
+    }
+
+    .modal-description {
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 24px;
+      color: black;
+      margin-bottom: 20px;
+    }
+
+    .option-card {
+      background: #fafafa;
+      border: 0.5px solid #dfdfe2;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 20px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .option-card:hover {
+      border-color: #5746b2;
+    }
+
+    .option-card.selected {
+      border-color: #5746b2;
+      background: #f5f3fc;
+    }
+
+    .radio-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .radio {
+      width: 20px;
+      height: 20px;
+      border: 1.5px solid #b0afb6;
+      border-radius: 50%;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .option-card.selected .radio {
+      border-color: #5746b2;
+    }
+
+    .option-card.selected .radio::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #5746b2;
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .radio-label {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 24px;
+      color: #201f23;
+    }
+
+    .option-description {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 20px;
+      color: black;
+    }
+
+    .modal-footer {
+      background: white;
+      border-top: 0.5px solid #dfdfe2;
+      padding: 24px;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      border-radius: 0 0 12px 12px;
+    }
+
+    .btn {
+      height: 40px;
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-family: 'Figtree', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 24px;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.2s;
+    }
+
+    .btn:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    .btn-tertiary {
+      background: transparent;
+      color: #5746b2;
+    }
+
+    .btn-primary {
+      background: #5746b2;
+      color: white;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .step-title {
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 28px;
+      color: #201f23;
+      margin-bottom: 20px;
+    }
+
+    .step-description {
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 24px;
+      color: black;
+      margin-bottom: 12px;
+    }
+
+    .code-block {
+      background: white;
+      border: 0.5px solid #b0afb6;
+      border-radius: 4px;
+      padding: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 24px;
+      color: #201f23;
+      margin: 12px 0;
+      position: relative;
+      overflow-x: auto;
+    }
+
+    .code-block code {
+      display: block;
+      white-space: pre;
+    }
+
+    .textarea-wrapper {
+      margin: 12px 0;
+    }
+
+    .textarea-label {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 24px;
+      color: #201f23;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .textarea-field {
+      position: relative;
+    }
+
+    .textarea {
+      width: 100%;
+      min-height: 88px;
+      padding: 8px;
+      border: 0.5px solid #b0afb6;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 24px;
+      color: #201f23;
+      resize: vertical;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      color: #5746b2;
+    }
+
+    .copy-btn svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .copy-btn.copied svg.copy-icon {
+      display: none;
+    }
+
+    .copy-btn svg.check-icon {
+      display: none;
+    }
+
+    .copy-btn.copied svg.check-icon {
+      display: block;
+    }
+
+    .success-message {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .success-icon {
+      width: 28px;
+      height: 28px;
+      color: #0e9f6e;
+    }
+
+    .success-title {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 36px;
+      color: #0e9f6e;
+    }
+
+    .error-message {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .error-icon {
+      width: 24px;
+      height: 24px;
+      color: #f05252;
+    }
+
+    .error-title {
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 28px;
+      color: #f05252;
+    }
+
+    .loader {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid #e5e7eb;
+      border-top-color: #5746b2;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loader-text {
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 24px;
+      color: #6f6d78;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Modal 1: Choose Implementation Method -->
+  <div class="modal active" id="modal-1">
+    <div class="modal-header">
+      <h2 class="modal-title">Conversion Tracking Script Set Up</h2>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-content">
+      <p class="modal-description">
+        Choose one of the following options to continue. You can view either set of instructions at any time.
+      </p>
+      <div class="option-card" onclick="selectOption('modal-1', 'javascript')">
+        <div class="radio-wrapper">
+          <div class="radio"></div>
+          <span class="radio-label">Add JavaScript Tag Directly</span>
+        </div>
+        <p class="option-description">
+          Choose this option if you have access to modify your website's source code. (i.e. a developer or engineer)
+        </p>
+      </div>
+      <div class="option-card" onclick="selectOption('modal-1', 'gtm')">
+        <div class="radio-wrapper">
+          <div class="radio"></div>
+          <span class="radio-label">Google Tag Manager</span>
+        </div>
+        <p class="option-description">
+          Choose this option if you are not a developer, but use Google Tag Manager.
+        </p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-tertiary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="modal-1-next" disabled onclick="nextFromModal1()">Next</button>
+    </div>
+  </div>
+
+  <!-- Modal 2: Choose Placement Method -->
+  <div class="modal" id="modal-2">
+    <div class="modal-header">
+      <h2 class="modal-title">Conversion Tracking Script Placement</h2>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-content">
+      <p class="modal-description">
+        Choose where to place your tracking script. You can update or revisit these instructions at any time.
+      </p>
+      <div class="option-card" onclick="selectOption('modal-2', 'button')">
+        <div class="radio-wrapper">
+          <div class="radio"></div>
+          <span class="radio-label">Button Click (most common)</span>
+        </div>
+        <p class="option-description">
+          Choose this option if your conversion is triggered by a button click — like "Submit" on a lead form, or a "Get a demo" CTA.
+        </p>
+      </div>
+      <div class="option-card" onclick="selectOption('modal-2', 'page')">
+        <div class="radio-wrapper">
+          <div class="radio"></div>
+          <span class="radio-label">Page Visit</span>
+        </div>
+        <p class="option-description">
+          Choose this option if your conversion is triggered by a page visit - like a confirmation or thank you page after a form submission.
+        </p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-tertiary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="modal-2-next" disabled onclick="nextFromModal2()">Next</button>
+    </div>
+  </div>
+
+  <!-- Flow 1: JavaScript + Button Click -->
+  <div class="modal" id="flow-1-step-1">
+    <div class="modal-header">
+      <h2 class="modal-title">Conversion Tracking Script Set Up</h2>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-content">
+      <h3 class="step-title">Step 1 of 3: Find your button</h3>
+      <p class="step-description">
+        Locate the button you want to track in your website's source code. It should look something like this:
+      </p>
+      <div class="code-block">
+        <code>&lt;button type="submit"&gt;Submit&lt;/button&gt;</code>
+      </div>
+      <p class="step-description">
+        If you're not sure which button to use, it should be the last action a visitor takes to complete a conversion - like submitting a lead form.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-tertiary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="showScreen('flow-1-step-2')">Next</button>
+    </div>
+  </div>
+
+  <div class="modal" id="flow-1-step-2">
+    <div class="modal-header">
+      <h2 class="modal-title">Conversion Tracking Script Set Up</h2>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-content">
+      <h3 class="step-title">Step 2 of 3: Copy the embed code</h3>
+      <p class="step-description">
+        Copy your embed code using the button below. You'll paste it into your button in the next step.
+      </p>
+      <div class="textarea-wrapper">
+        <label class="textarea-label">Embed Code</label>
+        <div class="textarea-field">
+          <textarea class="textarea" readonly id="embed-code-1">g2track('conversion', {
+  conversion_id: 'YOUR_CONVERSION_ID',
+  value: 1.00
+});</textarea>
+          <button class="copy-btn" onclick="copyCode('embed-code-1', this)">
+            <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-tertiary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="showScreen('flow-1-step-3')">Next</button>
+    </div>
+  </div>
+
+  <div class="modal" id="flow-1-step-3">
+    <div class="modal-header">
+      <h2 class="modal-title">Conversion Tracking Script Set Up</h2>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-content">
+      <h3 class="step-title">Step 3 of 3: Paste the embed code</h3>
+      <p class="step-description">
+        Add an "onclick" attribute to your button and paste the embed code inside it like this:
+      </p>
+      <div class="code-block">
+        <code>&lt;button type="submit" onclick="g2track('conversion', {conversion_id: 'YOUR_ID', value: 1.00})"&gt;Submit&lt;/button&gt;</code>
+      </div>
+      <p class="step-description">
+        Once a visitor clicks that button, a conversion will be recorded and shown in your analytics dashboard immediately. We will walk you through testing the script in the next step.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-tertiary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="showScreen('testing-initial')">Next</button>
+    </div>
+  </div>
+
+  <!-- Flow 2: JavaScript + Page Visit -->
+  <div class="modal" id="flow-2-step-1">
+    <div class="modal-header">
+      <h2 class="modal-title">Conversion Tracking Script Set Up</h2>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-content">
+      <h3 class="step-title">Step 1 of 3: Find your page</h3>
+      <p class="step-description">
+        Locate the page on your website where you want to track conversions. This should be the last page a visitor sees after completing a conversion - like a confirmation or thank you page.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-tertiary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="showScreen('flow-2-step-2')">Next</button>
+    </div>
+  </div>
+
+  <div class="modal" id="flow-2-step-2">
+    <div class="modal-header">
+      <h2 class="modal-title">Conversion Tracking Script Set Up</h2>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-content">
+      <h3 class="step-title">Step 2 of 3: Copy the embed code</h3>
+      <p class="step-description">
+        Copy your embed code using the button below. You'll paste it into your page in the next step.
+      </p>
+      <div class="textarea-wrapper">
+        <label class="textarea-label">Embed Code</label>
+        <div class="textarea-field">
+          <textarea class="textarea" readonly id="embed-code-2">&lt;script&gt;
+  g2track('conversion', {
+    conversion_id: 'YOUR_CONVERSION_ID',
+    value: 1.00
+  });
+&lt;/script&gt;</textarea>
+          <button class="copy-btn" onclick="copyCode('embed-code-2', this)">
+            <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-tertiary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="showScreen('flow-2-step-3')">Next</button>
+    </div>
+  </div>
+
+  <div class="modal" id="flow-2-step-3">
+    <div class="modal-header">
+      <h2 class="modal-title">Conversion Tracking Script Set Up</h2>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-content">
+      <h3 class="step-title">Step 3 of 3: Paste the embed code</h3>
+      <p class="step-description">
+        Paste the embed code into the &lt;body&gt; of the last page the user sees in your conversion flow, between the &lt;body&gt; and &lt;/body&gt; tags like this:
+      </p>
+      <div class="code-block">
+        <code>&lt;body&gt;
+  &lt;h1&gt;Thank you!&lt;/h1&gt;
+  &lt;script&gt;
+    g2track('conversion', {
+      conversion_id: 'YOUR_ID',
+      value: 1.00
+    });
+  &lt;/script&gt;
+&lt;/body&gt;</code>
+      </div>
+      <p class="step-description">
+        Every time a visitor lands on that page, a conversion will be recorded and shown in your analytics dashboard immediately. We will walk you through testing the script in the next step.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-tertiary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="showScreen('testing-initial')">Next</button>
+    </div>
+  </div>
+
+  <!-- Flow 3: GTM + Button Click -->
+  <div class="modal" id="flow-3-step-1">
+    <div class="modal-header">
+      <h2 class="modal-title">Conversion Tracking Script Set Up</h2>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-content">
+      <h3 class="step-title">Step 1 of 4: Find your button</h3>
+      <p class="step-description">
+        Decide the button you want to track on your website. It should be the last action a visitor takes before completing a conversion - like a "Submit" button on a lead form.
+      </p>
+      <p class="step-description">
+        Take note of the button's text label or ID. You'll use it to set up the trigger in Google Tag Manager.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-tertiary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="showScreen('flow-3-step-2')">Next</button>
+    </div>
+  </div>
+
+  <div class="modal" id="flow-3-step-2">
+    <div class="modal-header">
+      <h2 class="modal-title">Conversion Tracking Script Set Up</h2>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-content">
+      <h3 class="step-title">Step 2 of 4: Copy the embed code</h3>
+      <p class="step-description">
+        Copy your embed code using the button below. You'll paste it into Google Tag Manager in the next step.
+      </p>
+      <div class="textarea-wrapper">
+        <label class="textarea-label">Embed Code</label>
+        <div class="textarea-field">
+          <textarea class="textarea" readonly id="embed-code-3">&lt;script&gt;
+  g2track('conversion', {
+    conversion_id: 'YOUR_CONVERSION_ID',
+    value: 1.00
+  });
+&lt;/script&gt;</textarea>
+          <button class="copy-btn" onclick="copyCode('embed-code-3', this)">
+            <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-tertiary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="showScreen('flow-3-step-3')">Next</button>
+    </div>
+  </div>
+
+  <div class="modal" id="flow-3-step-3">
+    <div class="modal-header">
+      <h2 class="modal-title">Conversion Tracking Script Set Up</h2>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-content">
+      <h3 class="step-title">Step 3 of 4: Create a tag in Google Tag Manager</h3>
+      <p class="step-description">
+        Go to Google Tag Manager and select the container for your website. In the left navigation, click Tags, then New. Click Tag configuration and choose Custom HTML. Paste the embed code into the HTML field. Click Save - don't publish yet.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-tertiary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="showScreen('flow-3-step-4')">Next</button>
+    </div>
+  </div>
+
+  <div class="modal" id="flow-3-step-4">
+    <div class="modal-header">
+      <h2 class="modal-title">Conversion Tracking Script Set Up</h2>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-content">
+      <h3 class="step-title">Step 4 of 4: Set up your trigger and publish</h3>
+      <p class="step-description">
+        Click Triggering and then New. Choose Click - All elements as the trigger type. Select Some clicks, then set the condition to match your button. For example: Click Text equals "Submit". Name your trigger and click Save. Click Submit in the top right to publish your container.
+      </p>
+      <p class="step-description">
+        Once a visitor clicks that button, a conversion will be recorded and shown in your analytics dashboard immediately. We will walk you through testing the script in the next step.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-tertiary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="showScreen('testing-initial')">Next</button>
+    </div>
+  </div>
+
+  <!-- Flow 4: GTM + Page Visit -->
+  <div class="modal" id="flow-4-step-1">
+    <div class="modal-header">
+      <h2 class="modal-title">Conversion Tracking Script Set Up</h2>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-content">
+      <h3 class="step-title">Step 1 of 4: Find your page</h3>
+      <p class="step-description">
+        Decide the page on your website where you want to track conversions. This should be the last page a visitor sees after completing a conversion - like a confirmation or thank you page.
+      </p>
+      <p class="step-description">
+        Take note of the URL of that page. You'll need it when setting up the trigger in Google Tag Manager.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-tertiary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="showScreen('flow-4-step-2')">Next</button>
+    </div>
+  </div>
+
+  <div class="modal" id="flow-4-step-2">
+    <div class="modal-header">
+      <h2 class="modal-title">Conversion Tracking Script Set Up</h2>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-content">
+      <h3 class="step-title">Step 2 of 4: Copy the embed code</h3>
+      <p class="step-description">
+        Copy your embed code using the button below. You'll paste it into Google Tag Manager in the next step.
+      </p>
+      <div class="textarea-wrapper">
+        <label class="textarea-label">Embed Code</label>
+        <div class="textarea-field">
+          <textarea class="textarea" readonly id="embed-code-4">&lt;script&gt;
+  g2track('conversion', {
+    conversion_id: 'YOUR_CONVERSION_ID',
+    value: 1.00
+  });
+&lt;/script&gt;</textarea>
+          <button class="copy-btn" onclick="copyCode('embed-code-4', this)">
+            <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-tertiary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="showScreen('flow-4-step-3')">Next</button>
+    </div>
+  </div>
+
+  <div class="modal" id="flow-4-step-3">
+    <div class="modal-header">
+      <h2 class="modal-title">Conversion Tracking Script Set Up</h2>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-content">
+      <h3 class="step-title">Step 3 of 4: Create a tag in Google Tag Manager</h3>
+      <p class="step-description">
+        Go to Google Tag Manager and select the container for your website. In the left navigation, click Tags, then New. Click Tag configuration and choose Custom HTML. Paste the embed code into the HTML field. Click Save - don't publish yet.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-tertiary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="showScreen('flow-4-step-4')">Next</button>
+    </div>
+  </div>
+
+  <div class="modal" id="flow-4-step-4">
+    <div class="modal-header">
+      <h2 class="modal-title">Conversion Tracking Script Set Up</h2>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-content">
+      <h3 class="step-title">Step 4 of 4: Set up your trigger and publish</h3>
+      <p class="step-description">
+        Click Triggering and then New. Choose Page view as the trigger type. Select Some page views, then set the condition to Page URL equals [your confirmation page URL]. Name your trigger and click Save. Click Submit in the top right to publish your container.
+      </p>
+      <p class="step-description">
+        Once a visitor lands on that page, a conversion will be recorded and shown in your analytics dashboard immediately. We will walk you through testing the script in the next step.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-tertiary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="showScreen('testing-initial')">Next</button>
+    </div>
+  </div>
+
+  <!-- Testing Flow -->
+  <div class="modal" id="testing-initial">
+    <div class="modal-header">
+      <h2 class="modal-title">Test Tracking Script</h2>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-content">
+      <h3 class="step-title">Test Tracking Script</h3>
+      <p class="step-description">
+        To ensure your tracking script is functioning properly we suggest you test it. Once you are finished adding the script, visit any page that it is implemented on, then come back and press "Test Tracking Script".
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-tertiary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="startTest()">Test Tracking Script</button>
+    </div>
+  </div>
+
+  <div class="modal" id="testing-loading">
+    <div class="modal-header">
+      <h2 class="modal-title">Test Tracking Script</h2>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-content">
+      <h3 class="step-title">Test Tracking Script</h3>
+      <div class="loader">
+        <div class="spinner"></div>
+        <p class="loader-text">Hold tight while we check for events coming through...</p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-tertiary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" disabled>Testing...</button>
+    </div>
+  </div>
+
+  <div class="modal" id="testing-success">
+    <div class="modal-header">
+      <h2 class="modal-title">Test Tracking Script</h2>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-content">
+      <div class="success-message">
+        <svg class="success-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        <span class="success-title">Success!</span>
+      </div>
+      <p class="step-description">
+        Event tracking has been recorded, data will populate on the chart once an event is completed by a visitor.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="closeModal()">Done</button>
+    </div>
+  </div>
+
+  <div class="modal" id="testing-error">
+    <div class="modal-header">
+      <h2 class="modal-title">Test Tracking Script</h2>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-content">
+      <div class="error-message">
+        <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="15" y1="9" x2="9" y2="15"></line>
+          <line x1="9" y1="9" x2="15" y2="15"></line>
+        </svg>
+        <span class="error-title">We didn't detect any events.</span>
+      </div>
+      <p class="step-description">
+        There may have been an error in adding the tracking script. Please revisit the instructions and try again. If this issue persists please contact support@g2.com.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // State management
+    let state = {
+      modal1Selection: null,
+      modal2Selection: null
+    };
+
+    function selectOption(modalId, value) {
+      const modal = document.getElementById(modalId);
+      const cards = modal.querySelectorAll('.option-card');
+
+      cards.forEach(card => card.classList.remove('selected'));
+      event.currentTarget.classList.add('selected');
+
+      if (modalId === 'modal-1') {
+        state.modal1Selection = value;
+        document.getElementById('modal-1-next').disabled = false;
+      } else if (modalId === 'modal-2') {
+        state.modal2Selection = value;
+        document.getElementById('modal-2-next').disabled = false;
+      }
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.modal').forEach(modal => {
+        modal.classList.remove('active');
+      });
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function nextFromModal1() {
+      showScreen('modal-2');
+    }
+
+    function nextFromModal2() {
+      // Determine which flow to show based on selections
+      const flow = getFlow();
+      showScreen(flow);
+    }
+
+    function getFlow() {
+      const { modal1Selection, modal2Selection } = state;
+
+      if (modal1Selection === 'javascript' && modal2Selection === 'button') {
+        return 'flow-1-step-1';
+      } else if (modal1Selection === 'javascript' && modal2Selection === 'page') {
+        return 'flow-2-step-1';
+      } else if (modal1Selection === 'gtm' && modal2Selection === 'button') {
+        return 'flow-3-step-1';
+      } else if (modal1Selection === 'gtm' && modal2Selection === 'page') {
+        return 'flow-4-step-1';
+      }
+    }
+
+    function copyCode(textareaId, button) {
+      const textarea = document.getElementById(textareaId);
+      textarea.select();
+      document.execCommand('copy');
+
+      button.classList.add('copied');
+      setTimeout(() => {
+        button.classList.remove('copied');
+      }, 2000);
+    }
+
+    function startTest() {
+      showScreen('testing-loading');
+
+      // Simulate test (randomly success or error for demo purposes)
+      setTimeout(() => {
+        const success = Math.random() > 0.3; // 70% success rate for demo
+        if (success) {
+          showScreen('testing-success');
+        } else {
+          showScreen('testing-error');
+        }
+      }, 3000);
+    }
+
+    function closeModal() {
+      // In a real implementation, this would close/hide the modal overlay
+      // For this prototype, we'll just reset to modal-1
+      state = {
+        modal1Selection: null,
+        modal2Selection: null
+      };
+      showScreen('modal-1');
+      document.getElementById('modal-1-next').disabled = true;
+      document.querySelectorAll('.option-card').forEach(card => {
+        card.classList.remove('selected');
+      });
+    }
+  </script>
+
+</body>
+</html>
